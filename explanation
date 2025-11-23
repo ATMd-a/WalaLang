@@ -2,34 +2,34 @@
 
 The WalaLang LL(1) recursive descent parser processes token sequences through a systematic top-down approach. The parser maintains two critical data structures during execution:
 
-1. **Parse Stack**: Tracks the grammar symbols being processed
-2. **Input Buffer**: Contains the remaining tokens to be parsed
+1. Parse Stack: Tracks the grammar symbols being processed
+2. Input Buffer: Contains the remaining tokens to be parsed
 
-### Processing Algorithm
+Processing Algorithm
 
 The parser follows this decision-making process at each step:
 
-**Step 1: Examine Current Token**
+Step 1: Examine Current Token
 ```
 Current Token (Lookahead): VAR
 Parse Stack: <Statement>
 ```
 
-**Step 2: Select Production Rule**
+Step 2: Select Production Rule
 Based on the lookahead token, the parser consults the FIRST sets to determine which production rule to apply:
 ```
 FIRST(<Declaration>) = {VAR}
 Since lookahead = VAR, apply: <Statement> → <Declaration>
 ```
 
-**Step 3: Expand Non-terminal**
+Step 3: Expand Non-terminal
 ```
 Parse Stack: <Declaration>
 Apply: <Declaration> → VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
 Updated Stack: VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
 ```
 
-**Step 4: Match Terminals**
+Step 4: Match Terminals
 When the top of the stack is a terminal that matches the current input token:
 ```
 Stack Top: VAR
@@ -38,12 +38,12 @@ Action: Match and consume both
 Advance to next token
 ```
 
-**Step 5: Repeat**
+Step 5: Repeat
 Continue until either:
 - Stack is empty and input is exhausted → **ACCEPT**
 - Mismatch occurs → **SYNTAX ERROR**
 
-### Concrete Example: Processing "var numero age = 25;"
+Example: Processing "var numero age = 25;"
 
 ```
 Initial State:
@@ -82,7 +82,7 @@ Stack:  []
 Result: ACCEPT ✓
 ```
 
-### Handling Operator Precedence
+Handling Operator Precedence
 
 The parser respects operator precedence through the grammar structure:
 
@@ -92,8 +92,8 @@ The parser respects operator precedence through the grammar structure:
 ```
 
 This hierarchy ensures:
-- **Multiplication/Division** (in `<Term>`) binds tighter than **Addition/Subtraction** (in `<Expression>`)
-- **Parentheses** (in `<Factor>`) override precedence
+- Multiplication/Division (in `<Term>`) binds tighter than *Addition/Subtraction (in `<Expression>`)
+- Parentheses (in `<Factor>`) override precedence
 
 Example: `x plus y times z` is parsed as `x plus (y times z)`
 
@@ -113,7 +113,9 @@ Parse Tree Structure:
 
 The structure naturally enforces that `times` (multiplication) is deeper in the tree, meaning it executes first.
 
-### Error Detection
+
+
+Error Detection
 
 When a syntax error occurs, the parser immediately identifies the issue:
 
@@ -131,7 +133,9 @@ The parser provides:
 - **Expected vs. actual tokens** for clear error messages
 - **Immediate termination** to prevent cascading errors
 
-### LL(1) Advantages for WalaLang
+
+
+LL(1) Advantages for WalaLang
 
 The LL(1) strategy is particularly suited for WalaLang because:
 
@@ -147,6 +151,6 @@ The LL(1) strategy is particularly suited for WalaLang because:
    ```
    No overlap means the parser always knows which rule to apply
 
-4. **Efficient Implementation**: Direct mapping from grammar rules to parsing functions makes the implementation straightforward and maintainable
+4. Efficient Implementation: Direct mapping from grammar rules to parsing functions makes the implementation straightforward and maintainable
 
 This systematic approach ensures that every valid WalaLang program is accepted, and every syntax error is caught with precise error reporting.
