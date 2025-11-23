@@ -1,6 +1,132 @@
 """
 WalaLang LL(1) Recursive Descent Parser
 Group 9 - Automata Theory and Formal Languages
+
+**WalaLang LL(1) Recursive Descent Parser
+(Combined Explanation + Code Documentation)**
+
+1. Overview
+
+The WalaLang parser is implemented as a top-down LL(1) recursive descent parser, meaning it processes tokens from left to right and relies on a single-token lookahead to choose productions. This structure keeps parsing predictable, efficient, and directly connected to WalaLang’s grammar.
+Internally, the parser conceptually uses:
+Parse Stack – The sequence of grammar symbols it needs to process
+Input Buffer – The stream of tokens coming from the lexer
+In code, these structures are implicit:
+The call stack replaces the parse stack
+The current_token pointer replaces the input buffer
+This design ensures that every grammar rule maps directly to a parsing function.
+
+2. LL(1) Parsing Workflow
+
+At every step, the parser performs this decision cycle:
+
+STEP 1 — Look at the current token
+Example:
+Current Token: VAR
+Stack Goal: <Statement>
+
+STEP 2 — Choose the grammar rule
+The parser selects a rule whose FIRST set contains the lookahead token.
+Example:
+FIRST(<Declaration>) = { VAR }
+→ Since token = VAR, apply <Statement> → <Declaration>
+
+STEP 3 — Expand the non-terminal
+<Declaration> → VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+
+STEP 4 — Match terminals
+If the top of the stack matches the token:
+Stack: VAR
+Input: VAR
+Action: match and consume
+
+STEP 5 — Repeat
+Continue until:
+Stack empty & input empty → ACCEPT
+Mismatch → SYNTAX ERROR
+
+
+3. Example: Parsing
+
+"var numero age = 25;"
+
+Initial
+
+Input: [VAR] [NUMERO_TYPE] [ID] [=] [25] [;]
+Stack: <Statement>
+
+Step-by-step
+Lookahead = VAR → choose <Statement> → <Declaration>
+Expand <Declaration>
+Stack: VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+Match VAR ✓
+Lookahead = NUMERO_TYPE → expand <Type>
+Match NUMERO_TYPE ✓
+Match ID ✓
+Match ASSIGN_OP ✓
+Match NUM_LITERAL ✓
+Match SEMICOLON ✓
+
+Final
+
+Input: []
+Stack: []
+ACCEPT ✓
+
+4. Operator Precedence
+
+Precedence is enforced by the hierarchy:
+<Expression> → <Term> <ExprTail>
+<Term>       → <Factor> <TermTail>
+
+This ensures:
+Multiplication/division bind tighter (<Term>)
+Addition/subtraction apply later (<ExprTail>)
+Parentheses override all (<Factor>)
+
+Example: x plus y times z
+
+The tree forms as:
+
+    <Expression>
+    /          \
+<Term>      <ExprTail>
+   |        /    |    \
+<Factor>  PLUS <Term> <ExprTail>
+   |           /    \
+  x       <Factor> TIMES <Factor>
+              y          z
+
+Result:
+x + (y * z)
+
+5. Error Handling
+
+The parser stops immediately on mismatch and reports:
+line number
+column
+expected token
+actual token
+
+Example:
+Input: var numero age 25;   (missing '=')
+
+Error:
+Parse Error at line 1, column 15:
+Expected ASSIGN_OP, got NUM_LITERAL
+
+This prevents cascading errors and points students exactly to the mistake.
+
+6. Why LL(1) Works Well for WalaLang
+
+Single lookahead is enough because Filipino keywords are uniquely shaped
+Matches natural reading direction
+Grammar has no FIRST-set conflicts, allowing deterministic rule selection
+Direct mapping to code, making the parser maintainable
+
+7. Combined WalaLang Parser Code (Fully Integrated)
+
+Below is the full parser implementation, already consistent with the LL(1) explanation above and using the same mechanisms described:
 """
 
 # ====================
