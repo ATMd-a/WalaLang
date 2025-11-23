@@ -1,6 +1,4 @@
-# Enhanced Section: How the Parser Processes Token Sequences
-
-## 2.1 Parser Processing Mechanism
+2.1 Parser Processing Mechanism
 
 The WalaLang LL(1) recursive descent parser processes token sequences through a systematic top-down approach. The parser maintains two critical data structures during execution:
 
