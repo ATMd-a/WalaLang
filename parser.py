@@ -479,7 +479,8 @@ if __name__ == "__main__":
         Token(EOF, '')
     ]
     
-    # Example 2: Arithmetic Expression
+    # Example 2: Arithmetic Expression (UPDATED)
+    # Code: result = (x plus y) times z minus 10;
     tokens2 = [
         Token(ID, 'result'),
         Token(ASSIGN_OP, '='),
@@ -490,6 +491,8 @@ if __name__ == "__main__":
         Token(RPAREN, ')'),
         Token(TIMES_OP, 'times'),
         Token(ID, 'z'),
+        Token(MINUS_OP, 'minus'),
+        Token(NUM_LITERAL, '10'),
         Token(SEMICOLON, ';'),
         Token(EOF, '')
     ]
@@ -526,6 +529,7 @@ if __name__ == "__main__":
     # Test Example 2
     print("=" * 50)
     print("Testing Example 2: Arithmetic Expression")
+    print("Code: result = (x plus y) times z minus 10;")
     print("=" * 50)
     parser2 = WalaLangParser(tokens2)
     try:
@@ -546,55 +550,66 @@ if __name__ == "__main__":
         print(f"✗ Parse failed: {e}\n")
 
 
-#######################################################################3
-#Another Test (not included on the document)
-# This tests: `habang (x < 10) { x = x plus 1; }`
+    #######################################################################
+    # ADDITIONAL TESTS
+    #######################################################################
+    
+    # Test 4: While loop
+    # Code: habang (x < 10) { x = x plus 1; }
+    tokens4 = [
+        Token(WHILE, 'habang'),
+        Token(LPAREN, '('),
+        Token(ID, 'x'),
+        Token(REL_OP, '<'),
+        Token(NUM_LITERAL, '10'),
+        Token(RPAREN, ')'),
+        Token(LBRACE, '{'),
+        Token(ID, 'x'),
+        Token(ASSIGN_OP, '='),
+        Token(ID, 'x'),
+        Token(PLUS_OP, 'plus'),
+        Token(NUM_LITERAL, '1'),
+        Token(SEMICOLON, ';'),
+        Token(RBRACE, '}'),
+        Token(EOF, '')
+    ]
 
-# Test 4: While loop
-tokens4 = [
-    Token(WHILE, 'habang'),
-    Token(LPAREN, '('),
-    Token(ID, 'x'),
-    Token(REL_OP, '<'),
-    Token(NUM_LITERAL, '10'),
-    Token(RPAREN, ')'),
-    Token(LBRACE, '{'),
-    Token(ID, 'x'),
-    Token(ASSIGN_OP, '='),
-    Token(ID, 'x'),
-    Token(PLUS_OP, 'plus'),
-    Token(NUM_LITERAL, '1'),
-    Token(SEMICOLON, ';'),
-    Token(RBRACE, '}'),
-    Token(EOF, '')
-]
-
-print("=" * 50)
-print("Testing Example 4: While Loop")
-print("=" * 50)
-parser4 = WalaLangParser(tokens4)
-try:
-    parser4.parse()
-    print("✓ Parse successful!\n")
-except SyntaxError as e:
-    print(f"✗ Parse failed: {e}\n")
+    print("=" * 50)
+    print("Testing Example 4: While Loop")
+    print("Code: habang (x < 10) { x = x plus 1; }")
+    print("=" * 50)
+    parser4 = WalaLangParser(tokens4)
+    try:
+        parser4.parse()
+        print("✓ Parse successful!\n")
+    except SyntaxError as e:
+        print(f"✗ Parse failed: {e}\n")
 
 
+    #####################################
+    # ERROR DETECTION TEST
+    #####################################
+    
+    # Test: Invalid code - Missing semicolon
+    print("=" * 50)
+    print("Testing Error Detection: Missing Semicolon")
+    print("Code: var numero age = 25  (missing ;)")
+    print("=" * 50)
+    
+    invalid_tokens = [
+        Token(VAR, 'var'),
+        Token(NUMERO_TYPE, 'numero'),
+        Token(ID, 'age'),
+        Token(ASSIGN_OP, '='),
+        Token(NUM_LITERAL, '25'),
+        # Token(SEMICOLON, ';'),  ← Missing!
+        Token(EOF, '')
+    ]
 
-#####################################
-#Another test for Invalid: Missing semicolon
-invalid_tokens = [
-    Token(VAR, 'var'),
-    Token(NUMERO_TYPE, 'numero'),
-    Token(ID, 'age'),
-    Token(ASSIGN_OP, '='),
-    Token(NUM_LITERAL, '25'),
-    # Token(SEMICOLON, ';'),  ← Missing
-    Token(EOF, '')
-]
-
-parser = WalaLangParser(invalid_tokens)
-try:
-    parser.parse()
-except SyntaxError as e:
-    print(f"Error caught: {e}")
+    parser_invalid = WalaLangParser(invalid_tokens)
+    try:
+        parser_invalid.parse()
+        print("✗ Error detection failed - should have caught missing semicolon\n")
+    except SyntaxError as e:
+        print("✓ Error successfully caught!")
+        print(f"   {str(e).split('Current token')[0].strip()}\n")
