@@ -1,0 +1,154 @@
+# Enhanced Section: How the Parser Processes Token Sequences
+
+## 2.1 Parser Processing Mechanism
+
+The WalaLang LL(1) recursive descent parser processes token sequences through a systematic top-down approach. The parser maintains two critical data structures during execution:
+
+1. **Parse Stack**: Tracks the grammar symbols being processed
+2. **Input Buffer**: Contains the remaining tokens to be parsed
+
+### Processing Algorithm
+
+The parser follows this decision-making process at each step:
+
+**Step 1: Examine Current Token**
+```
+Current Token (Lookahead): VAR
+Parse Stack: <Statement>
+```
+
+**Step 2: Select Production Rule**
+Based on the lookahead token, the parser consults the FIRST sets to determine which production rule to apply:
+```
+FIRST(<Declaration>) = {VAR}
+Since lookahead = VAR, apply: <Statement> → <Declaration>
+```
+
+**Step 3: Expand Non-terminal**
+```
+Parse Stack: <Declaration>
+Apply: <Declaration> → VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+Updated Stack: VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+```
+
+**Step 4: Match Terminals**
+When the top of the stack is a terminal that matches the current input token:
+```
+Stack Top: VAR
+Current Token: VAR
+Action: Match and consume both
+Advance to next token
+```
+
+**Step 5: Repeat**
+Continue until either:
+- Stack is empty and input is exhausted → **ACCEPT**
+- Mismatch occurs → **SYNTAX ERROR**
+
+### Concrete Example: Processing "var numero age = 25;"
+
+```
+Initial State:
+Input:  [VAR] [NUMERO_TYPE] [ID] [=] [25] [;]
+Stack:  <Statement>
+
+Step 1:
+Lookahead: VAR
+Decision: VAR ∈ FIRST(<Declaration>), so apply <Statement> → <Declaration>
+Stack: <Declaration>
+
+Step 2:
+Apply: <Declaration> → VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+Stack: VAR <Type> ID ASSIGN_OP <Expression> SEMICOLON
+
+Step 3:
+Match VAR with input token VAR
+Input:  [NUMERO_TYPE] [ID] [=] [25] [;]
+Stack:  <Type> ID ASSIGN_OP <Expression> SEMICOLON
+
+Step 4:
+Lookahead: NUMERO_TYPE
+Decision: NUMERO_TYPE ∈ FIRST(<Type>), so apply <Type> → NUMERO_TYPE
+Stack: NUMERO_TYPE ID ASSIGN_OP <Expression> SEMICOLON
+
+Step 5:
+Match NUMERO_TYPE
+Input:  [ID] [=] [25] [;]
+Stack:  ID ASSIGN_OP <Expression> SEMICOLON
+
+[... continues until stack is empty and input exhausted ...]
+
+Final State:
+Input:  []
+Stack:  []
+Result: ACCEPT ✓
+```
+
+### Handling Operator Precedence
+
+The parser respects operator precedence through the grammar structure:
+
+```
+<Expression> → <Term> <ExprTail>
+<Term> → <Factor> <TermTail>
+```
+
+This hierarchy ensures:
+- **Multiplication/Division** (in `<Term>`) binds tighter than **Addition/Subtraction** (in `<Expression>`)
+- **Parentheses** (in `<Factor>`) override precedence
+
+Example: `x plus y times z` is parsed as `x plus (y times z)`
+
+```
+Parse Tree Structure:
+    <Expression>
+    /          \
+<Term>      <ExprTail>
+   |        /    |    \
+<Factor>  PLUS <Term> <ExprTail>
+   |           /    \      |
+  ID(x)    <Factor> TIMES  ε
+              |      <Factor>
+            ID(y)      |
+                     ID(z)
+```
+
+The structure naturally enforces that `times` (multiplication) is deeper in the tree, meaning it executes first.
+
+### Error Detection
+
+When a syntax error occurs, the parser immediately identifies the issue:
+
+```
+Input: var numero age 25;  (missing '=')
+
+Step 7:
+Expected: ASSIGN_OP
+Found: NUM_LITERAL
+Error: "Parse Error at line 1, column 15: Expected ASSIGN_OP, got NUM_LITERAL"
+```
+
+The parser provides:
+- **Line and column numbers** for precise error location
+- **Expected vs. actual tokens** for clear error messages
+- **Immediate termination** to prevent cascading errors
+
+### LL(1) Advantages for WalaLang
+
+The LL(1) strategy is particularly suited for WalaLang because:
+
+1. **Single Lookahead Sufficiency**: Filipino keywords like `kung`, `habang`, and `para_sa` are distinct enough that one token of lookahead is always sufficient to make parsing decisions
+
+2. **Left-to-Right Processing**: Matches the natural reading order of both Filipino and English text
+
+3. **Predictable Parsing**: Each grammar rule has a unique FIRST set, eliminating ambiguity
+   ```
+   FIRST(<IfStatement>) = {IF}
+   FIRST(<WhileStatement>) = {WHILE}
+   FIRST(<Declaration>) = {VAR}
+   ```
+   No overlap means the parser always knows which rule to apply
+
+4. **Efficient Implementation**: Direct mapping from grammar rules to parsing functions makes the implementation straightforward and maintainable
+
+This systematic approach ensures that every valid WalaLang program is accepted, and every syntax error is caught with precise error reporting.
